@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gemini Mobile" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)" />
+  <title>Gemini Workspace Mobile</title>
+
+  <!-- PWA Manifest & Icon -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+
+  <!-- Google Fonts: Battambang & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <style>
+    html, body {
+      font-family: 'Battambang', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .safe-top { padding-top: env(safe-area-inset-top); }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+    /* Mobile-friendly Markdown & Math */
+    .ai-prose p { margin-bottom: 0.7rem; line-height: 1.8; }
+    .ai-prose p:last-child { margin-bottom: 0; }
+    .ai-prose h1, .ai-prose h2, .ai-prose h3 { font-weight: 700; margin-top: 1.1rem; margin-bottom: 0.45rem; }
+    .ai-prose h1 { font-size: 1.25rem; }
+    .ai-prose h2 { font-size: 1.1rem; }
+    .ai-prose h3 { font-size: 1rem; }
+    .ai-prose ul { list-style-type: disc; padding-left: 1.35rem; margin-bottom: 0.7rem; }
+    .ai-prose ol { list-style-type: decimal; padding-left: 1.35rem; margin-bottom: 0.7rem; }
+    .ai-prose li { margin-bottom: 0.3rem; line-height: 1.75; }
+    .ai-prose blockquote {
+      border-left: 3px solid #3b82f6;
+      padding: 0.4rem 0.85rem;
+      margin: 0.7rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .ai-prose table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.85rem;
+    }
+    .ai-prose th, .ai-prose td {
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.65rem;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .dark .ai-prose th, .dark .ai-prose td { border-color: #3f3f46; }
+    .ai-prose th { background-color: rgba(148, 163, 184, 0.14); font-weight: 700; }
+    .ai-prose code:not(.block-code) {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(148, 163, 184, 0.18);
+      padding: 0.1rem 0.3rem;
+      border-radius: 0.35rem;
+      font-size: 0.84em;
+    }
+    .katex-display {
+      margin: 0.75em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.2rem 0;
+    }
+    .gemini-gradient-text {
+      background: linear-gradient(90deg, #4285f4, #9b72cb, #d96570);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .typing-dot { animation: bounceDot 1.4s infinite ease-in-out both; }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUpSheet {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .bottom-sheet-anim {
+      animation: slideUpSheet 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col bg-white dark:bg-[#131314] text-slate-800 dark:text-[#e3e3e3] selection:bg-blue-100 dark:selection:bg-blue-900">
+
+  <!-- ========================================== -->
+  <!-- Slide-Over Mobile Drawer (Sidebar)         -->
+  <!-- ========================================== -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[1px] z-40 transition-opacity"></div>
+
+  <aside id="mobileDrawer" class="fixed inset-y-0 left-0 z-50 w-[82vw] max-w-[320px] bg-[#f0f4f9] dark:bg-[#1e1f20] flex flex-col shadow-2xl transition-transform duration-250 ease-out -translate-x-full safe-top safe-bottom">
+    <div class="p-4 flex items-center justify-between border-b border-slate-200/70 dark:border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="text-blue-500 text-xl">✦</span>
+        <span class="font-bold text-base">Gemini Mobile</span>
+      </div>
+      <button onclick="closeDrawer()" class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 active:scale-95">
+        ✕
+      </button>
+    </div>
+
+    <div class="p-3">
+      <button onclick="createNewChat()" class="w-full flex items-center justify-center gap-2.5 py-3 rounded-2xl bg-blue-600 active:bg-blue-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>ជជែកថ្មី (New Chat)</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-3 space-y-5 pb-4">
+      <div>
+        <div class="flex items-center justify-between px-2 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Skills ផ្ទាល់ខ្លួន</span>
+          <button onclick="closeDrawer(); openSkillModal();" class="text-xs font-bold text-blue-600 dark:text-blue-400 py-1 px-2">+ គ្រប់គ្រង</button>
+        </div>
+        <div id="drawerSkillsList" class="space-y-1"></div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between px-2 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">ប្រវត្តិជជែកថ្មីៗ</span>
+          <button onclick="clearAllChats()" class="text-xs text-slate-400 active:text-red-500 py-1 px-2">លុបទាំងអស់</button>
+        </div>
+        <div id="chatHistoryList" class="space-y-1"></div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-slate-200/80 dark:border-white/10 space-y-2">
+      <button id="drawerInstallBtn" onclick="closeDrawer(); installToHomeScreen();" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-500/25 active:scale-[0.98] transition">
+        <span>+ ដាក់ទៅ Home Screen</span>
+        <span class="text-[11px]">App</span>
+      </button>
+
+      <button onclick="closeDrawer(); openKeyModal();" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-xs font-bold bg-white dark:bg-[#282a2c] border border-slate-200 dark:border-white/10 active:scale-[0.98] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="keyDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+          <div class="text-left min-w-0">
+            <p id="keyStatusText" class="truncate text-sm">ដាក់ API Key</p>
+            <p id="activeKeyLabel" class="text-[11px] font-normal text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <span class="text-slate-400 text-xs">កំណត់ ▸</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- Mobile Top Header                          -->
+  <!-- ========================================== -->
+  <header class="safe-top shrink-0 bg-white/95 dark:bg-[#131314]/95 backdrop-blur-md border-b border-slate-100 dark:border-white/10 z-20">
+    <div class="h-14 px-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button onclick="openDrawer()" aria-label="Menu" class="w-10 h-10 rounded-full flex items-center justify-center active:bg-slate-200/70 dark:active:bg-white/10 text-slate-700 dark:text-slate-200 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <select id="headerModelSelect" onchange="changeModelFromHeader()" class="max-w-[140px] truncate text-xs font-mono-code font-bold bg-slate-100 dark:bg-[#282a2c] text-slate-800 dark:text-slate-100 px-2.5 py-2 rounded-xl border-0 focus:outline-none">
+          <option value="gemini-3-flash-preview">✦ 3 Flash</option>
+          <option value="gemini-3.8-flash">✦ 3.8 Flash</option>
+          <option value="gemini-3.5-flash-lite">✦ 3.5 Lite</option>
+          <option value="gemini-3.1-pro-preview">✦ 3.1 Pro</option>
+          <option value="gemini-4-neon">✦ 4 Neon</option>
+          <option value="gemma-4-31b-it">✦ Gemma 4</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="installAppBtn" onclick="installToHomeScreen()" title="ដាក់ទៅ Home Screen" class="px-2 py-1.5 rounded-full text-[11px] font-bold bg-blue-600 text-white active:scale-95 shrink-0">
+          + Home
+        </button>
+
+        <button onclick="createNewChat()" title="ជជែកថ្មី" class="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-200/70 dark:active:bg-white/10 text-slate-600 dark:text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+        </button>
+
+        <button onclick="toggleDarkMode()" title="ប្តូរពន្លឺ/ងងឹត" class="w-9 h-9 rounded-full flex items-center justify-center active:bg-slate-200/70 dark:active:bg-white/10 text-slate-600 dark:text-amber-300">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <button onclick="openKeyModal()" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#282a2c] active:scale-95 flex items-center gap-1.5">
+          <span id="headerKeyDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="headerKeyCount">Keys</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Error Alert Banner -->
+  <div id="alertBanner" class="hidden px-3 pt-2 shrink-0">
+    <div class="rounded-2xl p-3 border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-950/60 text-red-900 dark:text-red-200 flex items-start justify-between gap-2 text-xs">
+      <div class="min-w-0">
+        <p id="alertTitle" class="font-bold">មានបញ្ហាកើតឡើង</p>
+        <p id="alertMessage" class="mt-0.5 text-red-700 dark:text-red-300 whitespace-pre-line break-words"></p>
+      </div>
+      <button onclick="hideAlert()" class="text-red-500 font-bold px-2 py-0.5">✕</button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- Scrollable Chat Messages Area              -->
+  <!-- ========================================== -->
+  <main id="chatContainer" class="flex-1 overflow-y-auto px-3 py-4 scroll-smooth">
+    <div id="chatContent" class="max-w-2xl mx-auto space-y-5 pb-4"></div>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- Bottom Input Area (Mobile Optimized)       -->
+  <!-- ========================================== -->
+  <footer class="shrink-0 bg-white dark:bg-[#131314] border-t border-slate-100 dark:border-white/10 px-2.5 pt-2 safe-bottom">
+    <div class="max-w-2xl mx-auto space-y-2">
+      <div id="quickSkillBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-0.5"></div>
+
+      <div id="attachedImageStrip" class="hidden bg-[#f0f4f9] dark:bg-[#1e1f20] rounded-2xl p-2.5 space-y-2 border border-slate-200/70 dark:border-white/10">
+        <div id="imageThumbList" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pt-1"></div>
+        <div class="flex items-center justify-between text-[11px] px-0.5">
+          <label class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
+            <input type="checkbox" id="autoEnhanceImg" checked class="w-4 h-4 rounded text-emerald-600">
+            <span>HD 2x អក្សរខ្មែរ (<span id="imageCountLabel">0</span>)</span>
+          </label>
+          <button type="button" onclick="clearAllImages()" class="text-red-500 font-bold px-2 py-0.5">លុបទាំងអស់</button>
+        </div>
+      </div>
+
+      <div class="flex items-end gap-1.5 bg-[#f0f4f9] dark:bg-[#1e1f20] rounded-[26px] border border-slate-200/80 dark:border-white/10 focus-within:border-blue-500 p-1.5 pl-2">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)" />
+        <input type="file" id="fileInput" accept="image/*" multiple class="hidden" onchange="handleFileSelect(event)" />
+
+        <button type="button" onclick="document.getElementById('cameraInput').click()" title="ថតរូបលំហាត់" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:bg-slate-200 dark:active:bg-white/10 shrink-0 mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <button type="button" onclick="document.getElementById('fileInput').click()" title="ជ្រើសរូបភាព" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 active:bg-slate-200 dark:active:bg-white/10 shrink-0 mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </button>
+
+        <textarea id="userPrompt" rows="1" oninput="autoResizeTextarea(this)" placeholder="សួរ Gemini..." class="flex-1 bg-transparent py-2 px-1 text-[15px] placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none resize-none max-h-36 leading-snug"></textarea>
+
+        <button id="sendBtn" onclick="sendMessage()" title="ផ្ញើ" class="w-10 h-10 rounded-full bg-blue-600 active:bg-blue-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition">
+          <svg class="w-5 h-5 translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hidden Overleaf Form -->
+  <form id="overleafForm" action="https://www.overleaf.com/docs" method="post" target="_blank" class="hidden">
+    <textarea name="snip" id="overleafSnip"></textarea>
+    <input type="hidden" name="engine" value="xelatex" />
+  </form>
+
+  <!-- ========================================== -->
+  <!-- Bottom Sheet: Custom Skill Manager         -->
+  <!-- ========================================== -->
+  <div id="skillModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex items-end justify-center">
+    <div class="bottom-sheet-anim bg-white dark:bg-[#1e1f20] rounded-t-3xl w-full max-w-xl max-h-[88dvh] flex flex-col shadow-2xl safe-bottom">
+      <div class="pt-3 pb-1 flex justify-center shrink-0" onclick="closeSkillModal()">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-white/20"></div>
+      </div>
+
+      <div class="px-5 py-2.5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">គ្រប់គ្រង Skill ផ្ទាល់ខ្លួន</h3>
+        <button onclick="closeSkillModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto flex-1">
+        <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/20 space-y-3">
+          <div class="flex items-center justify-between">
+            <p id="skillFormTitle" class="text-xs font-bold text-indigo-900 dark:text-indigo-300">+ បង្កើត Skill ថ្មី</p>
+            <button id="cancelEditSkillBtn" onclick="resetSkillForm()" class="hidden text-xs font-bold text-slate-500">បោះបង់</button>
+          </div>
+          <input type="hidden" id="editSkillId" value="" />
+          <input type="text" id="skillNameInput" placeholder="ឈ្មោះ Skill (ឧ. OCR លំហាត់ខ្មែរ)" class="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#131314] border border-slate-300 dark:border-white/15 rounded-xl focus:outline-none focus:border-indigo-500" />
+          <textarea id="skillPromptInput" rows="4" placeholder="ការណែនាំ / System Instruction..." class="w-full p-3 text-xs font-mono-code bg-white dark:bg-[#131314] border border-slate-300 dark:border-white/15 rounded-xl focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+          <button type="button" onclick="saveSkill()" class="w-full py-2.5 text-sm font-bold bg-indigo-600 active:bg-indigo-700 text-white rounded-xl transition">
+            <span id="saveSkillBtnText">រក្សាទុក Skill</span>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">Skills របស់អ្នក (<span id="modalSkillCount">0</span>)</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportSkills()" class="text-xs font-bold bg-slate-100 dark:bg-white/10 px-3 py-1.5 rounded-xl">Export</button>
+              <label class="text-xs font-bold bg-slate-100 dark:bg-white/10 px-3 py-1.5 rounded-xl cursor-pointer">
+                Import
+                <input type="file" accept=".json" class="hidden" onchange="importSkills(event)" />
+              </label>
+            </div>
+          </div>
+          <div id="savedSkillsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- Bottom Sheet: API Key & Model Manager      -->
+  <!-- ========================================== -->
+  <div id="keyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex items-end justify-center">
+    <div class="bottom-sheet-anim bg-white dark:bg-[#1e1f20] rounded-t-3xl w-full max-w-xl max-h-[88dvh] flex flex-col shadow-2xl safe-bottom">
+      <div class="pt-3 pb-1 flex justify-center shrink-0" onclick="closeKeyModal()">
+        <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-white/20"></div>
+      </div>
+
+      <div class="px-5 py-2.5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">គ្រប់គ្រង API Keys & Model</h3>
+        <button onclick="closeKeyModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto flex-1">
+        <div>
+          <label for="modelSelect" class="block text-xs font-bold mb-1.5">ជ្រើសរើសម៉ូដែល AI៖</label>
+          <select id="modelSelect" onchange="changeModelFromModal()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-white/15 rounded-xl bg-white dark:bg-[#131314] font-mono-code">
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (ណែនាំ)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (ថ្មីបំផុត)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (ស្រាល)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro)</option>
+            <option value="gemini-4-neon">gemini-4-neon (Gemini 4)</option>
+            <option value="gemma-4-31b-it">gemma-4-31b-it (Gemma 4)</option>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#282a2c] border border-slate-200/90 dark:border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold">បន្ថែម API Key ថ្មី៖</p>
+            <a href="https://aistudio.google.com/apikey" target="_blank" class="text-xs text-blue-600 dark:text-blue-400 font-bold">+ យក Key ↗</a>
+          </div>
+          <input type="text" id="newKeyLabel" placeholder="ឈ្មោះគណនី (ឧ. Gmail 1)" class="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#131314] border border-slate-300 dark:border-white/15 rounded-xl" />
+          <input type="password" id="newKeyValue" placeholder="បិទភ្ជាប់ AIzaSy... នៅទីនេះ" class="w-full px-3.5 py-2.5 text-sm font-mono-code bg-white dark:bg-[#131314] border border-slate-300 dark:border-white/15 rounded-xl" />
+          <button type="button" onclick="addNewKey()" class="w-full py-2.5 text-sm font-bold bg-blue-600 active:bg-blue-700 text-white rounded-xl transition">+ បន្ថែម Key</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">បញ្ជី API Keys (<span id="modalKeyCount">0</span>)</span>
+            <button type="button" onclick="testActiveKey()" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/30 px-3 py-1.5 rounded-xl">
+              សាកល្បង Key
+            </button>
+          </div>
+          <div id="testKeyResult" class="hidden text-xs p-3 rounded-xl"></div>
+          <div id="savedKeysList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Modal -->
+  <div id="zoomModal" onclick="closeZoomModal()" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-3">
+    <img id="zoomedImg" src="" alt="Preview" class="max-w-full max-h-[88dvh] rounded-xl shadow-2xl" />
+  </div>
+
+  <script>
+    const VALID_MODELS = [
+      "gemini-3-flash-preview",
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-pro-preview",
+      "gemini-4-neon",
+      "gemma-4-31b-it"
+    ];
+
+    let keyEntries = [];
+    let currentKeyIndex = 0;
+    let selectedModel = "gemini-3-flash-preview";
+
+    let skills = [];
+    let activeSkillId = null;
+
+    let chats = [];
+    let currentChatId = null;
+    let isGenerating = false;
+
+    let pendingImages = [];
+    let lastTurnImages = [];
+    let messageRawStore = {};
+    let codeBlockStore = {};
+
+    let deferredInstallPrompt = null;
+
+    const DEFAULT_SKILLS = [
+      {
+        id: "skill_default_ocr",
+        name: "OCR លំហាត់ខ្មែរ -> LaTeX",
+        prompt: "អ្នកជាអ្នកជំនាញដកស្រង់អក្សរខ្មែរ និងរូបមន្តគណិតវិទ្យា (OCR) ទៅជាកូដ XeLaTeX។\n- ចម្លងអក្សរខ្មែរ និងរូបមន្តឱ្យដូចរូបភាព 100% ដោយមិនកែពាក្យ។\n- ដាក់កូដ LaTeX ក្នុង ```latex ... ``` ដើម្បីងាយស្រួលចម្លង។\n- ប្រើ \\dfrac សម្រាប់ប្រភាគធំៗ។"
+      },
+      {
+        id: "skill_default_solver",
+        name: "ដោះស្រាយលំហាត់លម្អិត",
+        prompt: "អ្នកជាគ្រូគណិតវិទ្យាជំនាញនៅកម្ពុជា។ សូមដោះស្រាយលំហាត់ឱ្យបានលម្អិតជាភាសាខ្មែរ តាមស្តង់ដារក្រសួងអប់រំ ដោយប្រើឃ្លា៖ គេមាន, លក្ខខណ្ឌកំណត់, តាមរូបមន្ត, គេបាន, ដូចនេះ។ ប្រើរូបមន្ត LaTeX ($...$ និង $$...$$) ឱ្យស្អាត។"
+      }
+    ];
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+      initPWA();
+      loadSettings();
+      loadSkills();
+      loadChats();
+      setupPaste();
+    });
+
+    // ==========================================
+    // PWA / Add to Home Screen
+    // ==========================================
+    function initPWA() {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+        document.getElementById("installAppBtn")?.classList.add("hidden");
+        document.getElementById("drawerInstallBtn")?.classList.add("hidden");
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installAppBtn")?.classList.remove("hidden");
+      document.getElementById("drawerInstallBtn")?.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      document.getElementById("installAppBtn")?.classList.add("hidden");
+      document.getElementById("drawerInstallBtn")?.classList.add("hidden");
+    });
+
+    async function installToHomeScreen() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          deferredInstallPrompt = null;
+          document.getElementById("installAppBtn")?.classList.add("hidden");
+          document.getElementById("drawerInstallBtn")?.classList.add("hidden");
+        }
+        return;
+      }
+
+      if (location.protocol === "file:") {
+        showAlert(
+          "ត្រូវការ HTTPS ដើម្បីដំឡើងជា App",
+          "សូមបង្ហោះឯកសារទាំងអស់លើ HTTPS (ឧ. GitHub Pages) ដើម្បីឱ្យប៊ូតុង + Home លោតផ្ទាំង Install ភ្លាមៗ។"
+        );
+        return;
+      }
+
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos) {
+        showAlert(
+          "ដាក់ទៅ Home Screen (iPhone/iPad)",
+          "ចុច Share (□↑) នៅ Safari រួចជ្រើស «Add to Home Screen»។"
+        );
+      } else {
+        showAlert(
+          "ដាក់ទៅ Home Screen",
+          "ចុចម៉ឺនុយ ⋮ របស់ Browser រួចជ្រើស «Install app» ឬ «Add to Home screen»។"
+        );
+      }
+    }
+
+    // ==========================================
+    // Theme & Mobile Drawer
+    // ==========================================
+    function initTheme() {
+      if (localStorage.getItem("gemini_workspace_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("gemini_workspace_theme", isDark ? "dark" : "light");
+    }
+
+    function openDrawer() {
+      document.getElementById("mobileDrawer").classList.remove("-translate-x-full");
+      document.getElementById("drawerBackdrop").classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      document.getElementById("mobileDrawer").classList.add("-translate-x-full");
+      document.getElementById("drawerBackdrop").classList.add("hidden");
+    }
+
+    // ==========================================
+    // Chats Management
+    // ==========================================
+    function loadChats() {
+      const saved = localStorage.getItem("gemini_workspace_chats");
+      if (saved) {
+        try { chats = JSON.parse(saved) || []; } catch (e) { chats = []; }
+      }
+      currentChatId = chats.length > 0 ? chats[0].id : null;
+      renderChatHistory();
+      renderChatMessages();
+    }
+
+    function persistChats() {
+      const lightweight = chats.slice(0, 30).map(c => ({
+        ...c,
+        messages: c.messages.map(m => ({
+          role: m.role,
+          text: m.text,
+          imageCount: m.imageCount || (m.imageUrls ? m.imageUrls.length : (m.hasImage ? 1 : 0))
+        }))
+      }));
+      try { localStorage.setItem("gemini_workspace_chats", JSON.stringify(lightweight)); } catch (e) {}
+    }
+
+    function getCurrentChat() { return chats.find(c => c.id === currentChatId) || null; }
+
+    function createNewChat() {
+      currentChatId = null;
+      lastTurnImages = [];
+      hideAlert();
+      closeDrawer();
+      renderChatHistory();
+      renderChatMessages();
+    }
+
+    function switchChat(id) {
+      currentChatId = id;
+      lastTurnImages = [];
+      hideAlert();
+      closeDrawer();
+      renderChatHistory();
+      renderChatMessages();
+    }
+
+    function deleteChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (currentChatId === id) currentChatId = chats.length > 0 ? chats[0].id : null;
+      persistChats();
+      renderChatHistory();
+      renderChatMessages();
+    }
+
+    function clearAllChats() {
+      if (chats.length === 0) return;
+      if (!confirm("លុបប្រវត្តិជជែកទាំងអស់?")) return;
+      chats = []; currentChatId = null;
+      persistChats(); renderChatHistory(); renderChatMessages();
+    }
+
+    function renderChatHistory() {
+      const list = document.getElementById("chatHistoryList");
+      if (chats.length === 0) {
+        list.innerHTML = `<p class="px-3 py-2 text-xs text-slate-400">មិនទាន់មានប្រវត្តិជជែកទេ</p>`;
+        return;
+      }
+      list.innerHTML = chats.map(c => {
+        const active = c.id === currentChatId;
+        return `
+          <div onclick="switchChat('${c.id}')" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-xs transition ${active ? 'bg-[#d3e3fd] dark:bg-blue-500/25 text-[#041e49] dark:text-blue-200 font-bold' : 'text-slate-700 dark:text-slate-300 active:bg-slate-200/70 dark:active:bg-white/10'}">
+            <span class="truncate flex-1">${escapeHtml(c.title)}</span>
+            <button onclick="deleteChat(event, '${c.id}')" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-400 active:text-red-500 shrink-0">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // ==========================================
+    // Render Chat Messages (Mobile Tuned)
+    // ==========================================
+    function renderChatMessages() {
+      const container = document.getElementById("chatContent");
+      const chat = getCurrentChat();
+      messageRawStore = {};
+      codeBlockStore = {};
+
+      if (!chat || chat.messages.length === 0) {
+        const quickCards = skills.slice(0, 4).map(s => `
+          <button onclick="selectSkill('${s.id}')" class="text-left p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-[#f8fafd] dark:bg-[#1e1f20] active:scale-[0.98] transition">
+            <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1"><span>✦</span> ${escapeHtml(s.name)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${escapeHtml(s.prompt)}</p>
+          </button>
+        `).join("");
+
+        container.innerHTML = `
+          <div class="pt-10 pb-6 text-center space-y-5">
+            <div class="space-y-1.5 px-2">
+              <h1 class="text-2xl font-bold gemini-gradient-text">សួស្តី! តើខ្ញុំអាចជួយអ្វីបាន?</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">សរសេរសំណួរ ជ្រើសរើស Skill ឬថតរូបលំហាត់ភ្លាមៗ</p>
+            </div>
+            ${skills.length > 0 ? `<div class="grid grid-cols-1 gap-2.5 text-left px-1">${quickCards}</div>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = chat.messages.map((msg, idx) => {
+        const msgId = `msg_${idx}`;
+        messageRawStore[msgId] = msg.text;
+        const isLastMsg = (idx === chat.messages.length - 1);
+
+        if (msg.role === "user") {
+          let imagesHtml = "";
+          if (msg.imageUrls && msg.imageUrls.length > 0) {
+            imagesHtml = `
+              <div class="flex flex-wrap justify-end gap-1.5">
+                ${msg.imageUrls.map(url => `<img src="${url}" onclick="openZoomModal(this.src)" class="max-h-36 rounded-2xl border border-slate-200 dark:border-white/10 object-cover" />`).join("")}
+              </div>
+            `;
+          } else if (msg.imageCount > 0) {
+            imagesHtml = `<div class="text-right text-[11px] text-slate-400 italic">[រូបភាព ${msg.imageCount} សន្លឹក]</div>`;
+          }
+
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[88%] space-y-1.5">
+                ${imagesHtml}
+                ${msg.text ? `
+                  <div class="bg-[#f0f4f9] dark:bg-[#282a2c] px-3.5 py-2.5 rounded-3xl rounded-tr-md text-[14.5px] leading-relaxed whitespace-pre-wrap break-words">
+                    ${escapeHtml(msg.text)}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          const renderedHtml = renderMarkdownWithMath(msg.text, idx);
+          const hasLatex = msg.text.includes("\\") || msg.text.includes("$");
+          return `
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 text-white flex items-center justify-center text-xs font-bold shrink-0">✦</div>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Gemini</span>
+              </div>
+              <div class="ai-prose text-[14.5px] pl-0.5 overflow-x-auto">${renderedHtml}</div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 pb-0.5">
+                <button onclick="copyRawMessage('${msgId}', this)" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#282a2c] text-slate-600 dark:text-slate-300 active:scale-95"><span>ចម្លង</span></button>
+                ${isLastMsg && !isGenerating ? `<button onclick="regenerateLast()" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-[#282a2c] text-indigo-600 dark:text-indigo-400 active:scale-95">↻ ម្តងទៀត</button>` : ''}
+                ${hasLatex ? `
+                  <button onclick="openMsgInOverleaf('${msgId}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 active:scale-95">Overleaf</button>
+                  <button onclick="downloadMsgTex('${msgId}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 active:scale-95">.tex</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }
+      }).join("");
+
+      if (isGenerating) {
+        container.innerHTML += `
+          <div class="flex items-center gap-2.5 pt-2">
+            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 text-white flex items-center justify-center text-xs font-bold animate-pulse">✦</div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-blue-500 typing-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-indigo-500 typing-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-purple-500 typing-dot"></span>
+            </div>
+          </div>
+        `;
+      }
+
+      const chatContainer = document.getElementById("chatContainer");
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // ==========================================
+    // Markdown + KaTeX + Code Block Renderer
+    // ==========================================
+    function renderMarkdownWithMath(rawText, msgIdx) {
+      let text = rawText || "";
+      const codeBlocks = [];
+      const mathBlocks = [];
+
+      text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (match, lang, code) => {
+        const id = `code_${msgIdx}_${codeBlocks.length}`;
+        codeBlockStore[id] = code;
+        codeBlocks.push({ id, lang: lang || "code", code });
+        return `@@CODEBLOCK_${codeBlocks.length - 1}@@`;
+      });
+
+      text = text.replace(/\$\$([\s\S]*?)\$\$/g, (m, expr) => { mathBlocks.push({ expr, display: true }); return `@@MATHBLOCK_${mathBlocks.length - 1}@@`; });
+      text = text.replace(/\\\[([\s\S]*?)\\\]/g, (m, expr) => { mathBlocks.push({ expr, display: true }); return `@@MATHBLOCK_${mathBlocks.length - 1}@@`; });
+      text = text.replace(/\\\(([\s\S]*?)\\\)/g, (m, expr) => { mathBlocks.push({ expr, display: false }); return `@@MATHBLOCK_${mathBlocks.length - 1}@@`; });
+      text = text.replace(/\$([^\n$]+?)\$/g, (m, expr) => { mathBlocks.push({ expr, display: false }); return `@@MATHBLOCK_${mathBlocks.length - 1}@@`; });
+
+      let html = window.marked ? marked.parse(text, { breaks: true }) : escapeHtml(text).replace(/\n/g, "<br>");
+
+      html = html.replace(/@@MATHBLOCK_(\d+)@@/g, (m, i) => {
+        const item = mathBlocks[Number(i)];
+        if (window.katex) {
+          try { return katex.renderToString(item.expr, { displayMode: item.display, throwOnError: false }); }
+          catch (e) { return escapeHtml(item.expr); }
+        }
+        return escapeHtml(item.expr);
+      });
+
+      html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (m, i) => {
+        const b = codeBlocks[Number(i)];
+        const isLatex = /latex|tex/i.test(b.lang) || b.code.includes("\\frac");
+        return `
+          <div class="my-2.5 rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-[#1e1f20] text-slate-100">
+            <div class="px-3 py-2 bg-[#282a2c] flex items-center justify-between gap-2 text-xs text-slate-300 border-b border-white/10">
+              <span class="font-mono-code font-semibold lowercase">${escapeHtml(b.lang)}</span>
+              <div class="flex items-center gap-1.5">
+                ${isLatex ? `<button type="button" onclick="copyCodeAsDfrac('${b.id}', this)" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-blue-500/40 text-white text-[11px] font-mono-code">\\dfrac</button>` : ''}
+                <button type="button" onclick="copyCodeBlock('${b.id}', this)" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-white/25 text-white text-[11px] font-bold">ចម្លង</button>
+              </div>
+            </div>
+            <pre class="p-3 overflow-x-auto text-xs font-mono-code leading-relaxed text-emerald-300"><code class="block-code">${escapeHtml(b.code)}</code></pre>
+          </div>
+        `;
+      });
+
+      return html;
+    }
+
+    // ==========================================
+    // Send & Regenerate
+    // ==========================================
+    async function sendMessage() {
+      if (isGenerating) return;
+      const promptInput = document.getElementById("userPrompt");
+      const userText = promptInput.value.trim();
+      const activeSkill = skills.find(s => s.id === activeSkillId);
+
+      if (!userText && pendingImages.length === 0) { promptInput.focus(); return; }
+      if (keyEntries.length === 0) {
+        openKeyModal();
+        showAlert("ត្រូវការ Gemini API Key", "សូមបញ្ចូល API Key ជាមុនសិន។");
+        return;
+      }
+
+      hideAlert();
+      promptInput.blur();
+
+      if (!currentChatId) {
+        const title = userText ? userText.slice(0, 32) : (activeSkill ? activeSkill.name : `រូបភាព ${pendingImages.length} សន្លឹក`);
+        const newChat = { id: "chat_" + Date.now(), title, messages: [] };
+        chats.unshift(newChat);
+        currentChatId = newChat.id;
+      }
+
+      const chat = getCurrentChat();
+      const shouldEnhance = document.getElementById("autoEnhanceImg").checked;
+      const imagesToSend = pendingImages.map(img => ({ ...img, enhance: shouldEnhance }));
+      lastTurnImages = imagesToSend;
+
+      chat.messages.push({
+        role: "user",
+        text: userText || (activeSkill ? `[Skill: ${activeSkill.name}]` : ""),
+        imageUrls: imagesToSend.map(img => img.dataUrl),
+        imageCount: imagesToSend.length
+      });
+
+      promptInput.value = "";
+      promptInput.style.height = "auto";
+      clearAllImages();
+
+      await executeApiCall(chat, imagesToSend);
+    }
+
+    async function regenerateLast() {
+      if (isGenerating) return;
+      const chat = getCurrentChat();
+      if (!chat || chat.messages.length < 2) return;
+      if (chat.messages[chat.messages.length - 1].role === "model") chat.messages.pop();
+      await executeApiCall(chat, lastTurnImages);
+    }
+
+    async function executeApiCall(chat, imageList) {
+      isGenerating = true;
+      document.getElementById("sendBtn").disabled = true;
+      renderChatHistory();
+      renderChatMessages();
+
+      const activeSkill = skills.find(s => s.id === activeSkillId);
+      const recentMessages = chat.messages.slice(-10);
+      const apiContents = [];
+
+      for (let i = 0; i < recentMessages.length; i++) {
+        const m = recentMessages[i];
+        const isLastUserMsg = (i === recentMessages.length - 1 && m.role === "user");
+        const parts = [];
+
+        if (m.text) parts.push({ text: m.text });
+        else if (isLastUserMsg && imageList.length > 0) parts.push({ text: "សូមអនុវត្តតាមការណែនាំលើរូបភាពទាំងនេះ។" });
+
+        if (isLastUserMsg && imageList.length > 0) {
+          for (const imgObj of imageList) {
+            let finalB64 = imgObj.base64;
+            let finalMime = imgObj.mime;
+            if (imgObj.enhance) {
+              const enhanced = await enhanceImageForOCR(finalB64, finalMime);
+              finalB64 = enhanced.base64;
+              finalMime = enhanced.mime;
+            }
+            parts.push({ inlineData: { mimeType: finalMime, data: finalB64 } });
+          }
+        }
+
+        if (parts.length > 0) {
+          apiContents.push({ role: m.role === "user" ? "user" : "model", parts });
+        }
+      }
+
+      const payload = { contents: apiContents, generationConfig: { temperature: 0.3 } };
+      if (activeSkill) payload.systemInstruction = { parts: [{ text: activeSkill.prompt }] };
+
+      let lastError = "";
+      let attempts = 0;
+
+      while (attempts < keyEntries.length) {
+        const activeKey = keyEntries[currentKeyIndex].key.replace(/\s+/g, "");
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:generateContent?key=${encodeURIComponent(activeKey)}`;
+
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            const errMsg = data?.error?.message || `HTTP Error ${response.status}`;
+            lastError = errMsg;
+            if ((response.status === 429 || response.status === 403) && keyEntries.length > 1) {
+              currentKeyIndex = (currentKeyIndex + 1) % keyEntries.length;
+              renderKeyList();
+              updateKeyBadge();
+              attempts++;
+              continue;
+            }
+            throw new Error(errMsg);
+          }
+
+          const resParts = data?.candidates?.[0]?.content?.parts || [];
+          const resultText = resParts.map(p => p.text || "").join("\n").trim();
+          if (!resultText) throw new Error("AI មិនបានបញ្ជូនលទ្ធផលត្រឡប់មកវិញទេ។");
+
+          chat.messages.push({ role: "model", text: resultText });
+          persistChats();
+          isGenerating = false;
+          document.getElementById("sendBtn").disabled = false;
+          renderChatMessages();
+          return;
+        } catch (err) {
+          lastError = err.message || String(err);
+          break;
+        }
+      }
+
+      isGenerating = false;
+      document.getElementById("sendBtn").disabled = false;
+      renderChatMessages();
+      showAlert("ដំណើរការបានបរាជ័យ", lastError);
+    }
+
+    // ==========================================
+    // Images Handling
+    // ==========================================
+    function setupPaste() {
+      window.addEventListener("paste", e => {
+        const items = (e.clipboardData || e.originalEvent.clipboardData)?.items || [];
+        for (const item of items) {
+          if (item.type.indexOf("image") === 0) {
+            const file = item.getAsFile();
+            if (file) addImageFile(file);
+          }
+        }
+      });
+    }
+
+    function handleFileSelect(event) {
+      if (event.target.files) {
+        Array.from(event.target.files).forEach(file => addImageFile(file));
+      }
+      event.target.value = "";
+    }
+
+    function addImageFile(file) {
+      if (!file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const dataUrl = e.target.result;
+        pendingImages.push({
+          id: "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          base64: dataUrl.split(",")[1],
+          mime: file.type,
+          dataUrl,
+          name: file.name || "photo.jpg"
+        });
+        renderPendingImages();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPendingImages() {
+      const strip = document.getElementById("attachedImageStrip");
+      const thumbList = document.getElementById("imageThumbList");
+      const countLabel = document.getElementById("imageCountLabel");
+
+      if (pendingImages.length === 0) {
+        strip.classList.add("hidden");
+        thumbList.innerHTML = "";
+        return;
+      }
+
+      strip.classList.remove("hidden");
+      countLabel.textContent = `${pendingImages.length} រូប`;
+
+      thumbList.innerHTML = pendingImages.map((img, i) => `
+        <div class="relative shrink-0">
+          <img src="${img.dataUrl}" onclick="openZoomModal(this.src)" class="h-14 w-14 rounded-xl border border-slate-300 dark:border-white/20 object-cover" />
+          <span class="absolute bottom-0.5 left-0.5 px-1 rounded bg-black/65 text-white text-[10px] font-mono-code">${i + 1}</span>
+          <button type="button" onclick="removePendingImage('${img.id}')" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-800 text-white text-[10px] flex items-center justify-center shadow">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function removePendingImage(id) {
+      pendingImages = pendingImages.filter(img => img.id !== id);
+      renderPendingImages();
+    }
+
+    function clearAllImages() {
+      pendingImages = [];
+      document.getElementById("fileInput").value = "";
+      document.getElementById("cameraInput").value = "";
+      renderPendingImages();
+    }
+
+    function enhanceImageForOCR(base64Data, mimeType) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            let scale = img.width < 1600 ? Math.min(2.0, Math.max(1.5, 1600 / img.width)) : 1;
+            const maxDim = 2200;
+            if (img.width * scale > maxDim || img.height * scale > maxDim) scale = Math.min(maxDim / img.width, maxDim / img.height);
+            const drawW = Math.round(img.width * scale), drawH = Math.round(img.height * scale), pad = 20;
+            const canvas = document.createElement("canvas");
+            canvas.width = drawW + pad * 2; canvas.height = drawH + pad * 2;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, pad, pad, drawW, drawH);
+            resolve({ base64: canvas.toDataURL("image/png").split(",")[1], mime: "image/png" });
+          } catch (e) { resolve({ base64: base64Data, mime: mimeType }); }
+        };
+        img.onerror = () => resolve({ base64: base64Data, mime: mimeType });
+        img.src = `data:${mimeType};base64,${base64Data}`;
+      });
+    }
+
+    // ==========================================
+    // Skills Logic (Drawer + Quick Chips Bar)
+    // ==========================================
+    function loadSkills() {
+      const saved = localStorage.getItem("custom_ai_studio_skills");
+      if (saved) {
+        try { skills = JSON.parse(saved) || []; } catch (e) { skills = [...DEFAULT_SKILLS]; }
+      } else {
+        skills = [...DEFAULT_SKILLS];
+        persistSkills();
+      }
+      renderSkillsUI();
+      renderSkillsModalList();
+    }
+
+    function persistSkills() { localStorage.setItem("custom_ai_studio_skills", JSON.stringify(skills)); }
+
+    function renderSkillsUI() {
+      const drawerList = document.getElementById("drawerSkillsList");
+      const quickBar = document.getElementById("quickSkillBar");
+
+      if (skills.length === 0) {
+        drawerList.innerHTML = `<p class="px-3 py-1 text-xs text-slate-400">មិនទាន់មាន Skill</p>`;
+        quickBar.innerHTML = `<button onclick="openSkillModal()" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#282a2c] text-slate-500">+ បង្កើត Skill</button>`;
+        return;
+      }
+
+      drawerList.innerHTML = skills.map(s => {
+        const active = s.id === activeSkillId;
+        return `
+          <button onclick="selectSkill('${active ? '' : s.id}'); closeDrawer();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-2xl text-xs text-left transition ${active ? 'bg-indigo-100 dark:bg-indigo-500/25 text-indigo-900 dark:text-indigo-200 font-bold' : 'text-slate-700 dark:text-slate-300 active:bg-slate-200/70 dark:active:bg-white/10'}">
+            <span class="text-indigo-500 shrink-0">✦</span>
+            <span class="truncate">${escapeHtml(s.name)}</span>
+          </button>
+        `;
+      }).join("");
+
+      quickBar.innerHTML = skills.map(s => {
+        const active = s.id === activeSkillId;
+        return `
+          <button onclick="selectSkill('${active ? '' : s.id}')" class="shrink-0 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border transition active:scale-95 ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-slate-50 dark:bg-[#1e1f20] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-white/10'}">
+            <span>✦</span>
+            <span class="max-w-[140px] truncate">${escapeHtml(s.name)}</span>
+            ${active ? '<span class="ml-0.5 opacity-80">✕</span>' : ''}
+          </button>
+        `;
+      }).join("") + `
+        <button onclick="openSkillModal()" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#282a2c] text-slate-500 dark:text-slate-400">+ Skill</button>
+      `;
+    }
+
+    function selectSkill(id) { activeSkillId = id || null; renderSkillsUI(); }
+
+    function renderSkillsModalList() {
+      const listEl = document.getElementById("savedSkillsList");
+      document.getElementById("modalSkillCount").textContent = skills.length;
+      if (skills.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 rounded-2xl border border-dashed border-slate-300 dark:border-white/15 text-xs text-slate-400">មិនទាន់មាន Skill ទេ។</div>`;
+        return;
+      }
+      listEl.innerHTML = skills.map(s => `
+        <div class="p-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#131314] flex items-start justify-between gap-2.5">
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-xs">✦ ${escapeHtml(s.name)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 font-mono-code">${escapeHtml(s.prompt)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editSkill('${s.id}')" class="px-2.5 py-1.5 text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-500/20 rounded-xl">កែ</button>
+            <button type="button" onclick="deleteSkill('${s.id}')" class="px-2.5 py-1.5 text-xs font-bold text-red-600 bg-red-50 dark:bg-red-500/20 rounded-xl">លុប</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function saveSkill() {
+      const editId = document.getElementById("editSkillId").value;
+      const name = document.getElementById("skillNameInput").value.trim();
+      const prompt = document.getElementById("skillPromptInput").value.trim();
+      if (!name || !prompt) return alert("សូមបញ្ចូលទាំងឈ្មោះ Skill និងការណែនាំ!");
+      if (editId) {
+        const idx = skills.findIndex(s => s.id === editId);
+        if (idx !== -1) { skills[idx].name = name; skills[idx].prompt = prompt; }
+      } else {
+        const newSkill = { id: "skill_" + Date.now(), name, prompt };
+        skills.push(newSkill); activeSkillId = newSkill.id;
+      }
+      persistSkills(); resetSkillForm(); renderSkillsUI(); renderSkillsModalList(); renderChatMessages();
+    }
+
+    function editSkill(id) {
+      const s = skills.find(x => x.id === id); if (!s) return;
+      document.getElementById("editSkillId").value = s.id;
+      document.getElementById("skillNameInput").value = s.name;
+      document.getElementById("skillPromptInput").value = s.prompt;
+      document.getElementById("skillFormTitle").textContent = "កំពុងកែ៖ " + s.name;
+      document.getElementById("saveSkillBtnText").textContent = "រក្សាទុកការកែប្រែ";
+      document.getElementById("cancelEditSkillBtn").classList.remove("hidden");
+    }
+
+    function deleteSkill(id) {
+      if (!confirm("លុប Skill នេះ?")) return;
+      skills = skills.filter(s => s.id !== id);
+      if (activeSkillId === id) activeSkillId = null;
+      persistSkills(); renderSkillsUI(); renderSkillsModalList(); renderChatMessages();
+    }
+
+    function resetSkillForm() {
+      document.getElementById("editSkillId").value = "";
+      document.getElementById("skillNameInput").value = "";
+      document.getElementById("skillPromptInput").value = "";
+      document.getElementById("skillFormTitle").textContent = "+ បង្កើត Skill ថ្មី";
+      document.getElementById("saveSkillBtnText").textContent = "រក្សាទុក Skill";
+      document.getElementById("cancelEditSkillBtn").classList.add("hidden");
+    }
+
+    function exportSkills() {
+      const blob = new Blob([JSON.stringify(skills, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "my_custom_skills.json"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importSkills(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            imported.forEach(item => {
+              if (item.name && item.prompt) skills.push({ id: "skill_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), name: item.name, prompt: item.prompt });
+            });
+            persistSkills(); renderSkillsUI(); renderSkillsModalList();
+            alert("បាននាំចូល Skills ដោយជោគជ័យ!");
+          }
+        } catch (err) { alert("ឯកសារ JSON មិនត្រឹមត្រូវទេ!"); }
+      };
+      reader.readAsText(file); event.target.value = "";
+    }
+
+    function openSkillModal() { renderSkillsModalList(); document.getElementById("skillModal").classList.remove("hidden"); }
+    function closeSkillModal() { resetSkillForm(); document.getElementById("skillModal").classList.add("hidden"); }
+
+    // ==========================================
+    // API Key & Model Management
+    // ==========================================
+    function loadSettings() {
+      const savedJson = localStorage.getItem("khmer_math_ocr_key_entries");
+      const savedModel = localStorage.getItem("khmer_math_ocr_model");
+      if (savedJson) {
+        try {
+          keyEntries = (JSON.parse(savedJson) || []).map(item => ({
+            label: item.label,
+            key: String(item.key || "").replace(/\s+/g, "")
+          })).filter(item => item.key.length > 0);
+        } catch (e) { keyEntries = []; }
+      }
+      if (savedModel && VALID_MODELS.includes(savedModel)) selectedModel = savedModel;
+      else { selectedModel = "gemini-3-flash-preview"; localStorage.setItem("khmer_math_ocr_model", selectedModel); }
+      document.getElementById("modelSelect").value = selectedModel;
+      document.getElementById("headerModelSelect").value = selectedModel;
+      renderKeyList();
+      updateKeyBadge();
+    }
+
+    function persistKeys() { localStorage.setItem("khmer_math_ocr_key_entries", JSON.stringify(keyEntries)); }
+    function maskKey(k) { return (!k || k.length < 10) ? "••••••••" : `${k.slice(0, 6)}••••••${k.slice(-4)}`; }
+
+    function updateKeyBadge() {
+      const dot = document.getElementById("keyDot");
+      const headerDot = document.getElementById("headerKeyDot");
+      const text = document.getElementById("keyStatusText");
+      const activeLabel = document.getElementById("activeKeyLabel");
+      const headerCount = document.getElementById("headerKeyCount");
+      if (keyEntries.length > 0) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0";
+        headerDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        text.textContent = `API Keys (${keyEntries.length})`;
+        activeLabel.textContent = `កំពុងប្រើ៖ ${keyEntries[currentKeyIndex]?.label || "Key 1"}`;
+        headerCount.textContent = `${keyEntries.length}`;
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0";
+        headerDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        text.textContent = "ដាក់ API Key";
+        activeLabel.textContent = "";
+        headerCount.textContent = "Key";
+      }
+    }
+
+    function renderKeyList() {
+      const listEl = document.getElementById("savedKeysList");
+      document.getElementById("modalKeyCount").textContent = keyEntries.length;
+      if (keyEntries.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-5 rounded-2xl border border-dashed border-slate-300 dark:border-white/15 text-xs text-slate-400">មិនទាន់មាន API Key ទេ។</div>`;
+        return;
+      }
+      if (currentKeyIndex >= keyEntries.length) currentKeyIndex = 0;
+      listEl.innerHTML = keyEntries.map((item, idx) => {
+        const isActive = idx === currentKeyIndex;
+        return `
+          <div class="flex items-center justify-between gap-2.5 p-3 rounded-2xl border ${isActive ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-500/10' : 'border-slate-200 dark:border-white/10 bg-white dark:bg-[#131314]'}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs truncate">${escapeHtml(item.label || `Key ${idx + 1}`)}</span>
+                ${isActive ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">កំពុងប្រើ</span>' : `<button type="button" onclick="selectKey(${idx})" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10">ជ្រើសប្រើ</button>`}
+              </div>
+              <p class="text-[11px] font-mono-code text-slate-500 mt-0.5">${maskKey(item.key)}</p>
+            </div>
+            <button type="button" onclick="removeKey(${idx})" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 active:text-red-500">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addNewKey() {
+      const labelInput = document.getElementById("newKeyLabel");
+      const valInput = document.getElementById("newKeyValue");
+      const rawKey = valInput.value.replace(/\s+/g, "");
+      if (!rawKey) { valInput.focus(); return; }
+      keyEntries.push({ label: labelInput.value.trim() || `គណនីទី ${keyEntries.length + 1}`, key: rawKey });
+      currentKeyIndex = keyEntries.length - 1;
+      labelInput.value = ""; valInput.value = "";
+      persistKeys(); renderKeyList(); updateKeyBadge(); hideAlert();
+    }
+
+    async function testActiveKey() {
+      const resBox = document.getElementById("testKeyResult");
+      if (keyEntries.length === 0) {
+        resBox.className = "text-xs p-3 rounded-xl bg-amber-50 text-amber-800 border border-amber-200";
+        resBox.textContent = "សូមបន្ថែម API Key ជាមុនសិន!";
+        return;
+      }
+      resBox.className = "text-xs p-3 rounded-xl bg-blue-50 dark:bg-blue-500/20 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-500/30";
+      resBox.textContent = `កំពុងសាកល្បង ${selectedModel}...`;
+      try {
+        const activeKey = keyEntries[currentKeyIndex].key;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModel)}:generateContent?key=${encodeURIComponent(activeKey)}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Hi" }] }] })
+        });
+        const data = await resp.json();
+        if (resp.ok) {
+          resBox.className = "text-xs p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-200 font-bold";
+          resBox.textContent = `✓ ជោគជ័យ! Key ដំណើរការធម្មតាជាមួយ ${selectedModel}។`;
+        } else {
+          resBox.className = "text-xs p-3 rounded-xl bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-200 border border-red-200";
+          resBox.textContent = `✕ Error (${resp.status}): ${data?.error?.message || "មិនអាចភ្ជាប់បានទេ"}`;
+        }
+      } catch (err) {
+        resBox.className = "text-xs p-3 rounded-xl bg-red-50 text-red-700 border border-red-200";
+        resBox.textContent = `✕ មិនអាចភ្ជាប់អ៊ីនធឺណិតបាន។`;
+      }
+    }
+
+    function selectKey(idx) { currentKeyIndex = idx; renderKeyList(); updateKeyBadge(); }
+    function removeKey(idx) {
+      keyEntries.splice(idx, 1);
+      if (currentKeyIndex >= keyEntries.length) currentKeyIndex = Math.max(0, keyEntries.length - 1);
+      persistKeys(); renderKeyList(); updateKeyBadge();
+    }
+    function changeModelFromModal() {
+      selectedModel = document.getElementById("modelSelect").value;
+      document.getElementById("headerModelSelect").value = selectedModel;
+      localStorage.setItem("khmer_math_ocr_model", selectedModel);
+    }
+    function changeModelFromHeader() {
+      selectedModel = document.getElementById("headerModelSelect").value;
+      document.getElementById("modelSelect").value = selectedModel;
+      localStorage.setItem("khmer_math_ocr_model", selectedModel);
+    }
+    function openKeyModal() { document.getElementById("testKeyResult").classList.add("hidden"); renderKeyList(); document.getElementById("keyModal").classList.remove("hidden"); }
+    function closeKeyModal() { document.getElementById("keyModal").classList.add("hidden"); }
+
+    // ==========================================
+    // Copy, Export & Utility Helpers
+    // ==========================================
+    function copyRawMessage(msgId, btn) {
+      navigator.clipboard.writeText(messageRawStore[msgId] || "").then(() => {
+        const span = btn.querySelector("span"), old = span.textContent;
+        span.textContent = "បានចម្លង!";
+        setTimeout(() => span.textContent = old, 1500);
+      });
+    }
+
+    function copyCodeBlock(codeId, btn) {
+      navigator.clipboard.writeText(codeBlockStore[codeId] || "").then(() => {
+        const old = btn.textContent; btn.textContent = "បានចម្លង!";
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+
+    function copyCodeAsDfrac(codeId, btn) {
+      const converted = (codeBlockStore[codeId] || "").replace(/\\frac(?=\{)/g, "\\dfrac");
+      navigator.clipboard.writeText(converted).then(() => {
+        const old = btn.textContent; btn.textContent = "✓ \\dfrac";
+        setTimeout(() => btn.textContent = old, 1500);
+      });
+    }
+
+    function extractLatexBody(raw) {
+      const match = raw.match(/```(?:latex|tex)?\n([\s\S]*?)```/i);
+      return match ? match[1].trim() : raw.trim();
+    }
+
+    function buildFullDocument(bodyCode) {
+      return `\\documentclass[11pt,a4paper]{article}
+\\usepackage[top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
+\\usepackage{amsmath,amssymb,xcolor,enumitem,tasks}
+\\usepackage{tikz,tkz-euclide,pgfplots}
+\\pgfplotsset{compat=1.18}
+\\usepackage{polyglossia}
+\\setdefaultlanguage{khmer}
+\\setotherlanguage{english}
+\\newfontfamily\\khmerfont[Script=Khmer,Scale=1.0]{Khmer OS Battambang}
+\\setmainfont{Times New Roman}
+
+\\begin{document}
+${bodyCode}
+\\end{document}`;
+    }
+
+    function openMsgInOverleaf(msgId) {
+      document.getElementById("overleafSnip").value = buildFullDocument(extractLatexBody(messageRawStore[msgId] || ""));
+      document.getElementById("overleafForm").submit();
+    }
+
+    function downloadMsgTex(msgId) {
+      const blob = new Blob([buildFullDocument(extractLatexBody(messageRawStore[msgId] || ""))], { type: "application/x-tex;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "gemini_output.tex"; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function autoResizeTextarea(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 140) + "px"; }
+    function openZoomModal(src) { document.getElementById("zoomedImg").src = src; document.getElementById("zoomModal").classList.remove("hidden"); }
+    function closeZoomModal() { document.getElementById("zoomModal").classList.add("hidden"); }
+    function escapeHtml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function showAlert(title, message) { document.getElementById("alertTitle").textContent = title; document.getElementById("alertMessage").textContent = message; document.getElementById("alertBanner").classList.remove("hidden"); }
+    function hideAlert() { document.getElementById("alertBanner").classList.add("hidden"); }
+  </script>
+</body>
+</html>
