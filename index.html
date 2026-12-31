@@ -192,13 +192,17 @@
           </svg>
         </button>
 
-        <select id="headerModelSelect" onchange="changeModelFromHeader()" class="max-w-[140px] truncate text-xs font-mono-code font-bold bg-slate-100 dark:bg-[#282a2c] text-slate-800 dark:text-slate-100 px-2.5 py-2 rounded-xl border-0 focus:outline-none">
-          <option value="gemini-3-flash-preview">✦ 3 Flash</option>
-          <option value="gemini-3.8-flash">✦ 3.8 Flash</option>
-          <option value="gemini-3.5-flash-lite">✦ 3.5 Lite</option>
-          <option value="gemini-3.1-pro-preview">✦ 3.1 Pro</option>
-          <option value="gemini-4-neon">✦ 4 Neon</option>
-          <option value="gemma-4-31b-it">✦ Gemma 4</option>
+        <select id="headerModelSelect" onchange="changeModelFromHeader()" class="max-w-[165px] truncate text-xs font-mono-code font-bold bg-slate-100 dark:bg-[#282a2c] text-slate-800 dark:text-slate-100 px-2.5 py-2 rounded-xl border-0 focus:outline-none">
+          <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite</option>
+          <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+          <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
+          <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
+          <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
+          <option value="gemini-helium">Gemini Helium</option>
+          <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+          <option value="gemma-4-31b-it">Gemma 4 31B</option>
+          <option value="gemma-4-26b-it">Gemma 4 26B</option>
         </select>
       </div>
 
@@ -361,20 +365,24 @@
 
       <div class="p-4 space-y-4 overflow-y-auto flex-1">
         <div>
-          <label for="modelSelect" class="block text-xs font-bold mb-1.5">ជ្រើសរើសម៉ូដែល AI៖</label>
+          <label for="modelSelect" class="block text-xs font-bold mb-1.5">ជ្រើសរើសម៉ូដែល AI (Free)៖</label>
           <select id="modelSelect" onchange="changeModelFromModal()" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 dark:border-white/15 rounded-xl bg-white dark:bg-[#131314] font-mono-code">
-            <option value="gemini-3-flash-preview">gemini-3-flash-preview (ណែនាំ)</option>
-            <option value="gemini-3.8-flash">gemini-3.8-flash (ថ្មីបំផុត)</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (ស្រាល)</option>
-            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Pro)</option>
-            <option value="gemini-4-neon">gemini-4-neon (Gemini 4)</option>
-            <option value="gemma-4-31b-it">gemma-4-31b-it (Gemma 4)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite — 500/ថ្ងៃ (ណែនាំ)</option>
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite — 500/ថ្ងៃ</option>
+            <option value="gemini-3-flash-preview">Gemini 3 Flash — 20/ថ្ងៃ</option>
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash — 20/ថ្ងៃ</option>
+            <option value="gemini-3.6-flash">Gemini 3.6 Flash — 20/ថ្ងៃ</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite — 20/ថ្ងៃ</option>
+            <option value="gemini-helium">Gemini Helium — 20/ថ្ងៃ</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen — 20/ថ្ងៃ</option>
+            <option value="gemma-4-31b-it">Gemma 4 31B — 14.4K/ថ្ងៃ</option>
+            <option value="gemma-4-26b-it">Gemma 4 26B — 14.4K/ថ្ងៃ</option>
           </select>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#282a2c] border border-slate-200/90 dark:border-white/10 space-y-2.5">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-bold">បន្ថែម API Key ថ្មី៖</p>
+            <p class="text-xs font-bold">បន្ថែម Gemini API Key ថ្មី៖</p>
             <a href="https://aistudio.google.com/apikey" target="_blank" class="text-xs text-blue-600 dark:text-blue-400 font-bold">+ យក Key ↗</a>
           </div>
           <input type="text" id="newKeyLabel" placeholder="ឈ្មោះគណនី (ឧ. Gmail 1)" class="w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#131314] border border-slate-300 dark:border-white/15 rounded-xl" />
@@ -403,17 +411,21 @@
 
   <script>
     const VALID_MODELS = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
       "gemini-3-flash-preview",
       "gemini-3.8-flash",
-      "gemini-3.5-flash-lite",
-      "gemini-3.1-pro-preview",
-      "gemini-4-neon",
-      "gemma-4-31b-it"
+      "gemini-3.6-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-helium",
+      "gemini-4-hydrogen",
+      "gemma-4-31b-it",
+      "gemma-4-26b-it"
     ];
 
     let keyEntries = [];
     let currentKeyIndex = 0;
-    let selectedModel = "gemini-3-flash-preview";
+    let selectedModel = "gemini-3.5-flash-lite";
 
     let skills = [];
     let activeSkillId = null;
@@ -421,6 +433,9 @@
     let chats = [];
     let currentChatId = null;
     let isGenerating = false;
+
+    let generationStartTime = null;
+    let generationTimerInterval = null;
 
     let pendingImages = [];
     let lastTurnImages = [];
@@ -450,6 +465,40 @@
       loadChats();
       setupPaste();
     });
+
+    // ==========================================
+    // Live Timer (Minutes & Seconds)
+    // ==========================================
+    function formatElapsedTime(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const secs = String(totalSeconds % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function startGenerationTimer() {
+      stopGenerationTimer();
+      generationStartTime = Date.now();
+      generationTimerInterval = setInterval(() => {
+        const el = document.getElementById("liveTimerText");
+        if (el && generationStartTime) {
+          el.textContent = formatElapsedTime(Date.now() - generationStartTime);
+        }
+      }, 250);
+    }
+
+    function stopGenerationTimer() {
+      let elapsed = "00:00";
+      if (generationStartTime) {
+        elapsed = formatElapsedTime(Date.now() - generationStartTime);
+      }
+      if (generationTimerInterval) {
+        clearInterval(generationTimerInterval);
+        generationTimerInterval = null;
+      }
+      generationStartTime = null;
+      return elapsed;
+    }
 
     // ==========================================
     // PWA / Add to Home Screen
@@ -555,6 +604,7 @@
         messages: c.messages.map(m => ({
           role: m.role,
           text: m.text,
+          elapsedTime: m.elapsedTime || "",
           imageCount: m.imageCount || (m.imageUrls ? m.imageUrls.length : (m.hasImage ? 1 : 0))
         }))
       }));
@@ -680,6 +730,7 @@
               <div class="flex items-center gap-2">
                 <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 text-white flex items-center justify-center text-xs font-bold shrink-0">✦</div>
                 <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Gemini</span>
+                ${msg.elapsedTime ? `<span class="text-[11px] font-mono-code text-slate-400 dark:text-slate-500">⏱ ${escapeHtml(msg.elapsedTime)}</span>` : ''}
               </div>
               <div class="ai-prose text-[14.5px] pl-0.5 overflow-x-auto">${renderedHtml}</div>
               <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 pb-0.5">
@@ -696,6 +747,7 @@
       }).join("");
 
       if (isGenerating) {
+        const currentElapsed = generationStartTime ? formatElapsedTime(Date.now() - generationStartTime) : "00:00";
         container.innerHTML += `
           <div class="flex items-center gap-2.5 pt-2">
             <div class="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 text-white flex items-center justify-center text-xs font-bold animate-pulse">✦</div>
@@ -704,6 +756,10 @@
               <span class="w-2 h-2 rounded-full bg-indigo-500 typing-dot"></span>
               <span class="w-2 h-2 rounded-full bg-purple-500 typing-dot"></span>
             </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono-code font-bold bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400">
+              <span>⏱</span>
+              <span id="liveTimerText">${currentElapsed}</span>
+            </span>
           </div>
         `;
       }
@@ -818,6 +874,7 @@
 
     async function executeApiCall(chat, imageList) {
       isGenerating = true;
+      startGenerationTimer();
       document.getElementById("sendBtn").disabled = true;
       renderChatHistory();
       renderChatMessages();
@@ -887,7 +944,8 @@
           const resultText = resParts.map(p => p.text || "").join("\n").trim();
           if (!resultText) throw new Error("AI មិនបានបញ្ជូនលទ្ធផលត្រឡប់មកវិញទេ។");
 
-          chat.messages.push({ role: "model", text: resultText });
+          const finalElapsed = stopGenerationTimer();
+          chat.messages.push({ role: "model", text: resultText, elapsedTime: finalElapsed });
           persistChats();
           isGenerating = false;
           document.getElementById("sendBtn").disabled = false;
@@ -899,6 +957,7 @@
         }
       }
 
+      stopGenerationTimer();
       isGenerating = false;
       document.getElementById("sendBtn").disabled = false;
       renderChatMessages();
@@ -1156,11 +1215,11 @@
           keyEntries = (JSON.parse(savedJson) || []).map(item => ({
             label: item.label,
             key: String(item.key || "").replace(/\s+/g, "")
-          })).filter(item => item.key.length > 0);
+          })).filter(item => item.key.length > 0 && !item.key.startsWith("sk-or-"));
         } catch (e) { keyEntries = []; }
       }
       if (savedModel && VALID_MODELS.includes(savedModel)) selectedModel = savedModel;
-      else { selectedModel = "gemini-3-flash-preview"; localStorage.setItem("khmer_math_ocr_model", selectedModel); }
+      else { selectedModel = "gemini-3.5-flash-lite"; localStorage.setItem("khmer_math_ocr_model", selectedModel); }
       document.getElementById("modelSelect").value = selectedModel;
       document.getElementById("headerModelSelect").value = selectedModel;
       renderKeyList();
